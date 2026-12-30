@@ -178,6 +178,23 @@
   .btn.ok { color: var(--green); } .btn.danger { color: var(--red); }
   .btn.sq { width: 56px; padding: 0; }
 
+  /* ---------- alarms ---------- */
+  nav button[hidden] { display: none; }
+  .arow { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 8px 6px 8px 14px; background: var(--card); border-radius: var(--r); margin-bottom: 8px; }
+  .arow.past { opacity: .5; }
+  .aico { font-size: 24px; width: 30px; text-align: center; flex: none; }
+  .abody { flex: 1; min-width: 0; }
+  .awhen { font-size: 24px; font-weight: 700; letter-spacing: .3px; }
+  .awhen small { font-size: 14px; color: var(--dim); font-weight: 600; margin-left: 6px; letter-spacing: 0; }
+  .amsg { font-size: 15px; color: var(--text); word-wrap: break-word; margin-top: 2px; }
+  .adel { width: 48px; height: 48px; flex: none; display: grid; place-items: center; color: var(--faint); border-radius: 12px; }
+  .adel:active { background: var(--press); color: var(--red); }
+  .chip.src { color: var(--cyan); }
+  .warn { background: color-mix(in srgb, var(--yellow) 14%, var(--card)); color: var(--yellow); border-radius: var(--r); padding: 10px 8px 10px 14px; display: flex; align-items: center; gap: 10px; font-size: 15px; margin: 6px 0 10px; }
+  .warn span { flex: 1; } .warn button { color: var(--accent); font-weight: 700; min-height: 44px; padding: 0 12px; border-radius: 10px; }
+  #fTime { font-size: 30px; text-align: center; font-weight: 600; }
+  .empty code { background: var(--card2); padding: 2px 6px; border-radius: 6px; font-size: 14px; white-space: nowrap; display: inline-block; margin: 2px 0; }
+
   /* ---------- snackbar ---------- */
   #snack {
     position: fixed; left: 12px; right: 12px; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 92px); z-index: 30;
@@ -214,6 +231,7 @@
   <button data-view="open" class="on"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 5h3M4 12h3M4 19h3M10 5h10M13 12h7M13 19h7"/><path d="M10 12h0M10 19h0"/></svg></span>Projects</button>
   <button data-view="due"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="badge" id="dueBadge" hidden></span></span>Upcoming</button>
   <button data-view="done"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>Done</button>
+  <button data-view="alarms" id="navAlarms" hidden><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M5 3.5 2.5 6M19 3.5 21.5 6"/></svg></span>Alarms</button>
 </nav>
 
 <div class="scrim" id="scrim"></div>
@@ -267,6 +285,29 @@
   <input class="field" id="sFile" placeholder="tasks.json" autocapitalize="off">
   <div class="hint" id="sInfo"></div>
   <div class="actions"><button class="btn primary" id="sSave">Save &amp; sync</button></div>
+</section>
+
+<!-- new alarm sheet (Android app only) -->
+<section class="sheet" id="alarmSheet" aria-label="New alarm">
+  <div class="grab"><div class="bar"><h2>New alarm</h2>
+    <button class="hbtn" data-close aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
+  <div class="seg" id="kindSeg" style="grid-template-columns: repeat(3, 1fr)">
+    <button class="opt" data-k="alarm">⏰ Alarm</button><button class="opt" data-k="timer">⏱ Timer</button><button class="opt" data-k="notf">🔔 Reminder</button>
+  </div>
+  <div id="atWrap">
+    <div class="lbl">At</div>
+    <input class="field" id="fTime" type="time">
+    <div class="chips" id="dayChips" style="margin-top:10px"></div>
+  </div>
+  <div id="inWrap">
+    <div class="lbl">In</div>
+    <div class="chips wrap" id="durChips"></div>
+    <input class="field" id="fMin" type="number" inputmode="numeric" min="1" placeholder="Or minutes, e.g. 45" style="margin-top:10px">
+  </div>
+  <div class="lbl">Message</div>
+  <input class="field" id="fMsg" placeholder="Optional, e.g. call mom" enterkeyhint="done">
+  <div class="hint" id="alHint"></div>
+  <div class="actions"><button class="btn primary" id="alSave">Set alarm</button></div>
 </section>
 
 <div id="snack"><span id="snackText"></span><button id="snackBtn">Undo</button></div>
@@ -405,6 +446,7 @@ function render() {
   const dueSoon = nOpen.filter((t) => t.due && dayDiff(fromTw(t.due)) <= 0).length;
   $("#dueBadge").hidden = !dueSoon; $("#dueBadge").textContent = dueSoon;
   window.Native?.counts(nOpen.length, dueSoon);   // Android app: lets the Pocket launcher show the counts
+  if (view === "alarms") { renderAlarms(el); return; }
 
   if (view === "done") {
     $("#title").textContent = "Done";
@@ -703,6 +745,7 @@ async function sync(manual) {
       tasks = next; base = merged; lastSync = new Date().toISOString();
       persist(); LS.set("base", base); LS.set("lastSync", lastSync);
       setSyncUI("ok"); render();
+      window.Native?.syncAlarms();   // alarms.json lives in the same repo
       if (manual) snack("Synced ✓");
       return;
     }
@@ -725,7 +768,7 @@ $("#sSave").onclick = () => {
   const repo = $("#sRepo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "").replace(/\/$/, "");
   if (repo !== cfg.repo) { base = {}; LS.set("base", base); }
   cfg = { repo, token: $("#sToken").value.trim(), file: $("#sFile").value.trim() || "tasks.json" };
-  LS.set("cfg", cfg); closeSheets(); sync(true);
+  LS.set("cfg", cfg); window.Native?.config(cfg.repo, cfg.token); closeSheets(); sync(true);
 };
 
 // ---------- wiring ----------
@@ -738,12 +781,106 @@ $("#searchBtn").onclick = () => {
   if (w.classList.contains("show")) $("#search").focus(); else { $("#search").value = ""; render(); }
 };
 $("#search").oninput = render;
-$("#addBtn").onclick = () => openEditor(null);
+$("#addBtn").onclick = () => view === "alarms" ? openAlarm() : openEditor(null);
 $("#syncBtn").onclick = () => sync(true);
 $("#setBtn").onclick = openSettings;
-document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
+// tasks typed in the Pocket launcher ("task call bank due:tomorrow") that haven't reached GitHub yet
+function takeInbox() {
+  let list = [];
+  try { list = JSON.parse(window.Native?.takeInbox?.() || "[]"); } catch {}
+  for (const t of list) if (t && t.uuid && !tasks[t.uuid]) tasks[t.uuid] = t;
+  if (list.length) { persist(); render(); scheduleSync(300); }
+}
+takeInbox();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { takeInbox(); sync(); } });
 window.addEventListener("online", () => sync());
+setInterval(() => { if (view === "alarms" && !$(".sheet.show")) render(); }, 30000);
 setInterval(() => { if (!syncing) setSyncUI(navigator.onLine ? "ok" : "err", navigator.onLine ? undefined : "offline"); }, 30000);
+
+
+// ---------- alarms (Android app only): synced with the laptop's timer / alarm / notf ----------
+const KIND = { alarm: ["⏰", "Alarm"], timer: ["⏱", "Timer"], notf: ["🔔", "Reminder"] };
+const hm = (d) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+function span(s) {   // seconds -> "2h 05m" / "12m" / "<1m"
+  s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+  return h ? `${h}h ${String(m).padStart(2, "0")}m` : m ? `${m}m` : "<1m";
+}
+function dayName(d) { const n = dayDiff(d); return n === 0 ? "Today" : n === 1 ? "Tomorrow" : n === -1 ? "Yesterday" : d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }); }
+function arow(a, now) {
+  const d = new Date(a.at * 1000), past = a.at <= now, [ico, name] = KIND[a.kind] || KIND.alarm;
+  return `<div class="arow ${past ? "past" : ""}"><div class="aico">${ico}</div>
+    <div class="abody"><div class="awhen">${hm(d)}<small>${dayName(d)}</small></div>
+      ${a.msg ? `<div class="amsg">${esc(a.msg)}</div>` : ""}
+      <div class="meta">${past ? "" : `<span class="chip ${a.at - now < 3600 ? "today" : ""}">in ${span(a.at - now)}</span>`}<span class="chip">${name}</span><span class="chip src">${a.src === "phone" ? "📱 phone" : "💻 laptop"}</span></div></div>
+    <button class="adel" data-adel="${esc(a.id)}" aria-label="Delete alarm"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`;
+}
+function renderAlarms(el) {
+  $("#title").textContent = "Alarms";
+  const now = Date.now() / 1000, list = JSON.parse(window.Native.alarms() || "[]");
+  const up = list.filter((a) => a.at > now), past = list.filter((a) => a.at <= now).reverse();
+  const st = window.Native.ringStatus();
+  let h = st === "ok" ? "" : `<div class="warn"><span>${{ notifications: "Notifications are off, so alarms can't ring.", exact: "Allow \"Alarms &amp; reminders\" so alarms ring on the exact minute.", fullscreen: "Allow full-screen alerts so alarms show over the lock screen." }[st]}</span><button onclick="Native.fixRing()">Fix</button></div>`;
+  setSub(up.length ? `<span>${up.length} coming up</span>` : "");
+  if (!list.length) { el.innerHTML = h + emptyBox("⏰", `No alarms yet.<br>Tap <b>New</b>, or on the laptop: <code>alarm 7:30</code> <code>timer 10m</code> <code>notf 14:00</code>`); return; }
+  if (up.length) h += `<div class="section">Coming up</div>` + up.map((a) => arow(a, now)).join("");
+  if (past.length) h += `<div class="section">Rang</div>` + past.map((a) => arow(a, now)).join("");
+  el.innerHTML = h;
+}
+$("#list").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-adel]"); if (!b) return;
+  buzz(); window.Native.deleteAlarm(b.dataset.adel); render(); snack("Alarm deleted, on the laptop too");
+});
+window.tpAlarms = (err) => { if (view !== "alarms") return; render(); if (err && err !== "sync isn't set up") snack("Alarm sync: " + err); };
+window.tpShow = (v) => $(`nav button[data-view="${v}"]`)?.click();
+
+// new-alarm sheet
+let al = {};
+function alarmAt() {
+  if (al.kind === "timer" || (al.kind === "notf" && al.mode === "in")) return al.min > 0 ? Math.round(Date.now() / 1000 + al.min * 60) : null;
+  if (!al.time) return null;
+  const [H, M] = al.time.split(":").map(Number), d = sod(new Date()); d.setHours(H, M, 0, 0);
+  if (al.day === 1) d.setDate(d.getDate() + 1);
+  return Math.round(d / 1000);
+}
+function drawAlarm() {
+  $$("#kindSeg .opt").forEach((b) => b.classList.toggle("on", b.dataset.k === al.kind));
+  $("#atWrap").style.display = al.kind === "timer" ? "none" : "";
+  $("#inWrap").style.display = al.kind === "alarm" ? "none" : "";
+  $("#dayChips").innerHTML = ["Today", "Tomorrow"].map((l, i) => `<button class="opt ${al.day === i ? "on" : ""}" data-day="${i}">${l}</button>`).join("");
+  $("#durChips").innerHTML = [5, 10, 15, 25, 30, 45, 60, 90].map((m) => `<button class="opt ${al.mode === "in" && al.min === m ? "on" : ""}" data-min="${m}">${m < 60 ? m + "m" : m / 60 + "h"}</button>`).join("");
+  const at = alarmAt(), now = Date.now() / 1000;
+  $("#alHint").textContent = at ? (at <= now ? "That time has already passed today. Pick Tomorrow." : `Rings ${dayName(new Date(at * 1000)).toLowerCase()} at ${hm(new Date(at * 1000))}, in ${span(at - now)}. Also on the laptop.`) : "";
+  $("#alSave").textContent = { alarm: "Set alarm", timer: "Start timer", notf: "Set reminder" }[al.kind];
+}
+function openAlarm() {
+  const t = new Date(Date.now() + 3600e3); t.setMinutes(0);
+  al = { kind: "alarm", mode: "at", time: hm(t), day: dayDiff(t) ? 1 : 0, min: 0 };
+  $("#fTime").value = al.time; $("#fMin").value = ""; $("#fMsg").value = "";
+  drawAlarm(); openSheet("#alarmSheet");
+}
+$("#kindSeg").onclick = (e) => { const b = e.target.closest("[data-k]"); if (!b) return; al.kind = b.dataset.k; al.mode = al.kind === "timer" ? "in" : al.kind === "alarm" ? "at" : al.mode; buzz(6); drawAlarm(); };
+$("#fTime").oninput = (e) => {   // a time that's already gone today means tomorrow, like the laptop's `alarm`
+  al.time = e.target.value; al.mode = "at";
+  const [H, M] = al.time.split(":").map(Number), d = new Date(); d.setHours(H, M, 0, 0); al.day = d <= new Date() ? 1 : 0; drawAlarm();
+};
+$("#dayChips").onclick = (e) => { const b = e.target.closest("[data-day]"); if (!b) return; al.day = +b.dataset.day; al.mode = "at"; buzz(6); drawAlarm(); };
+$("#durChips").onclick = (e) => { const b = e.target.closest("[data-min]"); if (!b) return; al.min = +b.dataset.min; al.mode = "in"; $("#fMin").value = ""; buzz(6); drawAlarm(); };
+$("#fMin").oninput = (e) => { al.min = parseFloat(e.target.value) || 0; al.mode = "in"; drawAlarm(); };
+$("#fMsg").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("#alSave").click(); } });
+$("#alSave").onclick = () => {
+  const at = alarmAt(), now = Date.now() / 1000;
+  if (!at) { snack(al.kind === "alarm" ? "Pick a time" : "Pick how long"); return; }
+  if (at <= now + 5) { snack("That time has already passed"); return; }
+  const d = new Date(at * 1000), mins = Math.round((at - now) / 60);
+  const dflt = { alarm: `⏰ Alarm ${hm(d)}`, timer: `${span(at - now).replace(" ", "")} timer is up!`, notf: al.mode === "in" ? `🔔 Reminder (${mins}m)` : `🔔 Reminder ${hm(d)}` }[al.kind];
+  window.Native.addAlarm(al.kind, String(at), $("#fMsg").value.trim() || dflt);
+  buzz(); closeSheets(); render(); snack(`${KIND[al.kind][1]} set for ${hm(d)}, in ${span(at - now)}`);
+};
+if (window.Native) {
+  $("#navAlarms").hidden = false;
+  window.Native.config(cfg.repo, cfg.token);
+  if (location.hash === "#alarms") setTimeout(() => tpShow("alarms"), 0);
+}
 
 if ("serviceWorker" in navigator && !window.Native) navigator.serviceWorker.register("sw.js");   // the Android app has its files built in
 render(); setSyncUI(lastSync ? "ok" : ""); sync();

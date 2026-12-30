@@ -23,7 +23,9 @@ class MainActivity : Activity() {
             setBackgroundColor(0xFF101217.toInt())
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true          // tasks + settings live in localStorage, as in the browser
-            addJavascriptInterface(Bridge(context), "Native")
+            addJavascriptInterface(Bridge(this@MainActivity) { err -> runOnUiThread {
+                web.evaluateJavascript("window.tpAlarms && tpAlarms(" + org.json.JSONObject.quote(err ?: "") + ")", null)
+            } }, "Native")
             webViewClient = object : WebViewClient() {
                 override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? {
                     if (r.url.host != HOST) return null    // GitHub sync goes to the network as usual
@@ -49,7 +51,18 @@ class MainActivity : Activity() {
             insets
         }
         setContentView(frame)
-        if (savedInstanceState == null) web.loadUrl("https://$HOST/index.html") else web.restoreState(savedInstanceState)
+        if (savedInstanceState == null) web.loadUrl("https://$HOST/index.html" + viewFrom(intent)) else web.restoreState(savedInstanceState)
+        Ring.channels(this)
+        Alarms.schedule(this)
+        SyncJob.ensure(this)
+    }
+
+    /** Tapping an alarm notification opens the Alarms tab. */
+    private fun viewFrom(i: Intent?) = if (i?.getStringExtra("view") == "alarms") "#alarms" else ""
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (viewFrom(intent).isNotEmpty()) web.evaluateJavascript("window.tpShow && tpShow('alarms')", null)
     }
 
     override fun onSaveInstanceState(out: Bundle) { super.onSaveInstanceState(out); web.saveState(out) }

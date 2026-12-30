@@ -2,6 +2,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- alarms / timers / reminders synced with the laptop -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Only apps signed with the same key (the Pocket launcher) may ask for a background sync. -->
+    <permission android:name="app.taskpocket.permission.SYNC" android:protectionLevel="signature" />
     <!-- Only apps signed with the same key (Pocket) may read the task counts. -->
     <permission android:name="app.taskpocket.permission.READ_COUNTS" android:protectionLevel="signature" />
 
@@ -15,6 +24,25 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".RingActivity" android:exported="false" android:launchMode="singleInstance"
+            android:excludeFromRecents="true" android:showWhenLocked="true" android:turnScreenOn="true"
+            android:taskAffinity="app.taskpocket.ring" android:theme="@style/TaskPocket" />
+        <receiver android:name=".AlarmReceiver" android:exported="false" />
+        <receiver android:name=".SyncReceiver" android:exported="true" android:permission="app.taskpocket.permission.SYNC">
+            <intent-filter><action android:name="app.taskpocket.SYNC" /></intent-filter>
+        </receiver>
+        <receiver android:name=".CommandReceiver" android:exported="true" android:permission="app.taskpocket.permission.SYNC">
+            <intent-filter><action android:name="app.taskpocket.ADD" /></intent-filter>
+        </receiver>
+        <receiver android:name=".SystemReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <service android:name=".SyncJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <provider android:name=".CountsProvider" android:authorities="app.taskpocket.counts"
             android:exported="true" android:readPermission="app.taskpocket.permission.READ_COUNTS" />
     </application>
