@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Only apps signed with the same key (Pocket) may read the task counts. -->
+    <permission android:name="app.taskpocket.permission.READ_COUNTS" android:protectionLevel="signature" />
+
+    <application android:label="TaskPocket" android:icon="@mipmap/ic_launcher" android:theme="@style/TaskPocket"
+        android:allowBackup="false">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|uiMode|density">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <provider android:name=".CountsProvider" android:authorities="app.taskpocket.counts"
+            android:exported="true" android:readPermission="app.taskpocket.permission.READ_COUNTS" />
+    </application>
+</manifest>

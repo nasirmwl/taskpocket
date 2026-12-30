@@ -123,6 +123,7 @@
   nav button.on { color: var(--accent); }
   nav button .ico { width: 56px; height: 30px; border-radius: 15px; display: grid; place-items: center; position: relative; }
   nav button.on .ico { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+  .badge[hidden] { display: none; }
   .badge { position: absolute; top: -3px; right: 6px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--red); color: #fff; font-size: 11px; display: grid; place-items: center; padding: 0 5px; }
   .fab {
     position: fixed; right: 16px; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px); z-index: 7;
@@ -403,6 +404,7 @@ function render() {
   const nOpen = all.filter((t) => isOpen(t) && !isHidden(t));
   const dueSoon = nOpen.filter((t) => t.due && dayDiff(fromTw(t.due)) <= 0).length;
   $("#dueBadge").hidden = !dueSoon; $("#dueBadge").textContent = dueSoon;
+  window.Native?.counts(nOpen.length, dueSoon);   // Android app: lets the Pocket launcher show the counts
 
   if (view === "done") {
     $("#title").textContent = "Done";
@@ -544,6 +546,8 @@ function render() {
 
 // ---------- sheets ----------
 function openSheet(id) { $("#scrim").classList.add("show"); $(id).classList.add("show"); $(id).scrollTop = 0; }
+// Android back button: close an open sheet first (returns true if one was open).
+window.tpBack = () => { if (!$(".sheet.show")) return false; closeSheets(); return true; };
 function closeSheets() { $("#scrim").classList.remove("show"); $$(".sheet").forEach((s) => s.classList.remove("show")); document.activeElement?.blur(); }
 $("#scrim").onclick = closeSheets;
 $$("[data-close]").forEach((b) => b.onclick = closeSheets);
@@ -741,7 +745,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) sync
 window.addEventListener("online", () => sync());
 setInterval(() => { if (!syncing) setSyncUI(navigator.onLine ? "ok" : "err", navigator.onLine ? undefined : "offline"); }, 30000);
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+if ("serviceWorker" in navigator && !window.Native) navigator.serviceWorker.register("sw.js");   // the Android app has its files built in
 render(); setSyncUI(lastSync ? "ok" : ""); sync();
 </script>
 </body>
