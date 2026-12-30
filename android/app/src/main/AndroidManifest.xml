@@ -5,7 +5,7 @@
     <!-- Only apps signed with the same key (Pocket) may read the task counts. -->
     <permission android:name="app.taskpocket.permission.READ_COUNTS" android:protectionLevel="signature" />
 
-    <application android:label="TaskPocket" android:icon="@mipmap/ic_launcher" android:theme="@style/TaskPocket"
+    <application android:label="pocket" android:icon="@mipmap/ic_launcher" android:theme="@style/TaskPocket"
         android:allowBackup="false">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"

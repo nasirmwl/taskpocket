@@ -1,5 +1,5 @@
 {
-  "name": "TaskPocket",
+  "name": "pocket",
   "short_name": "Tasks",
   "description": "Taskwarrior tasks on your phone, synced through GitHub",
   "start_url": "./",

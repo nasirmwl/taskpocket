@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#101217">
-<title>TaskPocket</title>
+<title>pocket</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -439,7 +439,7 @@ function render() {
 
   $("#title").textContent = "Tasks";
   if (!cfg.repo && !all.length) {
-    setSub(""); el.innerHTML = emptyBox("👋", "Welcome to TaskPocket.<br>Connect your GitHub repo to load your tasks.", ["Connect", "openSettings()"]); return;
+    setSub(""); el.innerHTML = emptyBox("👋", "Welcome to pocket.<br>Connect your GitHub repo to load your tasks.", ["Connect", "openSettings()"]); return;
   }
   if (!open.length) { setSub(""); el.innerHTML = emptyBox(q ? "🔍" : "🎉", q ? "No matching tasks." : "All clear — no open tasks."); return; }
 
