@@ -15,6 +15,15 @@ GitHub repository that you own**. The phone and your computers all read and writ
  └──────────────┘                                         └──────────────┘
 ```
 
+<p align="center">
+  <img src="screenshots/projects.png" width="200" alt="Projects view: open tasks grouped by project">
+  <img src="screenshots/upcoming.png" width="200" alt="Upcoming view: overdue and today's tasks">
+  <img src="screenshots/alarms.png" width="200" alt="Alarms tab: alarms, timers and reminders from phone and laptop">
+  <img src="screenshots/newalarm.png" width="200" alt="New alarm sheet">
+  <img src="screenshots/editor.png" width="200" alt="Task editor">
+</p>
+<p align="center"><sub>Projects · Upcoming · Alarms · New alarm · Edit task — on a real phone, with demo tasks</sub></p>
+
 ---
 
 ## Contents
